@@ -1,23 +1,50 @@
-# 🏠 Real Estate Price Predictor
+import pandas as pd
+import numpy as np
+from sklearn.linear_model import LinearRegression
 
-A Machine Learning project that predicts house prices based on **Area** and **Distance to City Center**.
-Built with Python, Scikit-Learn, and Pandas.
+# 1. Load Data
+# We use Pandas to read the CSV file neatly
+print("Loading dataset...")
+try:
+    df = pd.read_csv('dataset.csv')
+    print("Data loaded successfully!")
+    print(df.head()) # Show first few rows
+except FileNotFoundError:
+    print("Error: dataset.csv not found!")
+    exit()
 
-## 🚀 How It Works
-This project uses **Multi-variable Linear Regression** to find the relationship between:
-1.  House Size (Square Meters)
-2.  Location (Distance from Center)
-And the final **Price**.
+# 2. Prepare Data
+# Features (Input): Area, Distance
+X = df[['Area', 'Distance_to_Center']]
+# Target (Output): Price
+y = df['Price']
 
-## 🛠️ Technologies Used
--   **Python 3.x**
--   **Scikit-Learn** (for the AI model)
--   **Pandas** (for data handling)
--   **NumPy**
+# 3. Train Model
+print("\nTraining the model...")
+model = LinearRegression()
+model.fit(X, y)
+print("Model trained! 🚀")
 
-## 📂 Project Structure
--   `main.py`: The core script that trains the model and takes user input.
--   `dataset.csv`: Sample data for training.
+# 4. Interactive Prediction
+print("\n--- House Price Predictor ---")
+try:
+    user_area = float(input("Enter Area (sq meters): "))
+    user_dist = float(input("Enter Distance to Center (km): "))
 
-## ✍️ Author
-**Mohammad Danial** - Computer Engineering Student & AI Enthusiast.
+    # Predict
+    user_data = [[user_area, user_dist]]
+    # We use a DataFrame for prediction to match input names (removes warning)
+    user_df = pd.DataFrame(user_data, columns=['Area', 'Distance_to_Center'])
+    
+    price = model.predict(user_df)
+    
+    print(f"\n💰 Estimated Price: ${int(price[0])}")
+    print("-" * 30)
+
+    # Insight (Coefficients)
+    print("Model Logic:")
+    print(f"Effect of 1m² Area: +${int(model.coef_[0])}")
+    print(f"Effect of 1km Distance: ${int(model.coef_[1])} (Negative means cheaper)")
+
+except ValueError:
+    print("Please enter valid numbers!")
